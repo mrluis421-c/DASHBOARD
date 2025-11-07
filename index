@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analistas</title>
+  <style>
+    body{font-family:Arial, sans-serif;background:#f5f5f5;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;}
+    .login-container, .dashboard{background:#fff;padding:20px;margin-top:50px;border-radius:12px;box-shadow:0 0 10px rgba(0,0,0,0.1);width:360px;}
+    input{width:100%;padding:10px;margin:10px 0;border:1px solid #ccc;border-radius:6px;}
+    button{width:100%;padding:10px;background:#007bff;color:#fff;border:none;border-radius:6px;cursor:pointer;}
+    button:hover{background:#0056b3;}
+    #loginError{color:red;display:none;}
+    table{border-collapse:collapse;width:100%;margin-top:10px;}
+    th,td{border:1px solid #ccc;padding:8px;text-align:center;}
+    th{background:#007bff;color:#fff;}
+  </style>
+</head>
+<body>
+  <div class="login-container" id="loginContainer">
+    <h2>Login do Analista</h2>
+    <input id="matricula" placeholder="Ex: M123456" />
+    <input id="senha" placeholder="Senha" type="password" />
+    <button id="btnLogin">Entrar</button>
+    <p id="loginError"></p>
+  </div>
+
+  <div class="dashboard" id="dashboard" style="display:none;">
+    <h2 id="userName"></h2>
+    <table>
+      <thead>
+        <tr><th>Rótulos de Linha</th><th>META</th><th>TEMPO MÉDIO DIA</th></tr>
+      </thead>
+      <tbody id="userTable"></tbody>
+    </table>
+    <button onclick="logout()">Sair</button>
+  </div>
+
+  <script>
+    const DATA = {
+      "LUIZ EDUARDO DOS SANTOS VIEIRA": {meta:"63,18%", tempo:"11:09:05"},
+      "KAIQUE DA SILVA MESQUITA": {meta:"51,59%", tempo:"8:55:44"},
+      "MARIA ELIZABETH DA SILVA": {meta:"47,92%", tempo:"7:36:27"},
+      "SELMA CAMPELO ALVES": {meta:"47,18%", tempo:"7:32:49"},
+      "KATHELLYN COSTA DOS SANTOS": {meta:"45,34%", tempo:"7:55:22"},
+      "SOLANGE MARIA DA SILVA": {meta:"31,37%", tempo:"5:52:41"},
+      "ALEXANDRE REMO SANTIAGO DOS SANTOS": {meta:"30,43%", tempo:"5:42:33"},
+      "BARBARA PASSOS DE ARAUJO": {meta:"29,50%", tempo:"5:39:19"},
+      "ANA CAROLINA ROXA DO NASCIMENTO": {meta:"19,75%", tempo:"4:56:27"},
+      "ANDERSON SANTOS DE SOUZA": {meta:"17,77%", tempo:"5:19:16"},
+      "GUILHERME SILVA DE SOUZA": {meta:"12,11%", tempo:"4:37:33"},
+      "PRISCILA LOPES MORAIS": {meta:"11,69%", tempo:"4:32:27"},
+      "PAMELA FERNANDES SANTIAGO DOS SANTOS": {meta:"2,94%", tempo:"4:04:52"},
+      "ANA BEATRIZ LOPES REIS": {meta:"0,91%", tempo:"4:00:22"},
+      "ERIKA EVANGELISTA SANTOS": {meta:"-8,14%", tempo:"3:45:03"},
+      "LAIS MORENO": {meta:"-24,90%", tempo:"3:16:41"},
+      "NAYARA AGNES DOS SANTOS": {meta:"-46,70%", tempo:"2:42:44"},
+      "RAFAEL SOUZA QUARESMA": {meta:"-59,48%", tempo:"2:45:27"},
+      "MARIA DEYSIANE DOS SANTOS": {meta:"-92,77%", tempo:"2:04:57"},
+      "RAQUEL OLINE CORREIA E SILVA": {meta:"-268,38%", tempo:"1:04:55"},
+      "PAMELA DA SILVA SOUZA": {meta:"-975,06%", tempo:"0:24:33"},
+      "LUIZ HENRIQUE DOS SANTOS SILVA": {meta:"-4014,89%", tempo:"0:06:00"}
+    };
+
+    const USERS = {
+      "M535748": {password:"M535748", name:"EDGARD FAGUNDES RAMOS"},
+      "M479764": {password:"M479764", name:"ERICA ALVES DE LIMA"},
+      "M544090": {password:"M544090", name:"JENNIFER OLIVEIRA JUIJO FERREIRA"},
+      "M500031": {password:"M500031", name:"PAMELA DA SILVA SOUZA"},
+      "M566284": {password:"M566284", name:"ALEXANDRE REMO SANTIAGO DOS SANTOS"},
+      "M566285": {password:"M566285", name:"ANA BEATRIZ LOPES REIS"},
+      "M485867": {password:"M485867", name:"ANA CAROLINA ROXA DO NASCIMENTO"},
+      "M566287": {password:"M566287", name:"BARBARA PASSOS DE ARAUJO"},
+      "M479765": {password:"M479765", name:"ERIKA EVANGELISTA SANTOS"},
+      "M559627": {password:"M559627", name:"GUILHERME SILVA DE SOUZA"},
+      "M556724": {password:"M556724", name:"LUIZ EDUARDO DOS SANTOS VIEIRA"},
+      "M566288": {password:"M566288", name:"MARIA DEYSIANE DOS SANTOS"},
+      "M556204": {password:"M556204", name:"MARIA ELIZABETH DA SILVA"},
+      "M559628": {password:"M559628", name:"PAMELA FERNANDES SANTIAGO DOS SANTOS"},
+      "M544096": {password:"M544096", name:"RAFAEL SOUZA QUARESMA"},
+      "M479779": {password:"M479779", name:"RAQUEL OLINE CORREIA E SILVA"},
+      "M554348": {password:"M554348", name:"SELMA CAMPELO ALVES"},
+      "M479822": {password:"M479822", name:"SOLANGE MARIA DA SILVA"},
+      "M500028": {password:"M500028", name:"KAIQUE DA SILVA MESQUITA"},
+      "M405696": {password:"M405696", name:"PRISCILA LOPES MORAIS"},
+      "M506367": {password:"M506367", name:"LAIS MORENO"},
+      "M518147": {password:"M518147", name:"KATHELLYN COSTA DOS SANTOS"},
+      "M453579": {password:"M453579", name:"NAYARA AGNES DOS SANTOS"},
+      "M518143": {password:"M518143", name:"ANDERSON SANTOS DE SOUZA"}
+    };
+
+    const el = id => document.getElementById(id);
+
+    el('btnLogin').addEventListener('click', ()=>{
+      let mat = el('matricula').value.trim().toUpperCase();
+      const pwd = el('senha').value;
+      const err = el('loginError'); err.style.display='none'; err.textContent='';
+      if(!mat || !pwd){ err.style.display='block'; err.textContent='Preencha matrícula e senha.'; return; }
+      if(!/^M\d{6}$/.test(mat)){ err.style.display='block'; err.textContent='Formato inválido. Use M seguido de 6 números, ex: M123456.'; return; }
+      const user = USERS[mat];
+      if(!user || user.password !== pwd){ err.style.display='block'; err.textContent='Matrícula ou senha incorretos.'; return; }
+      el('matricula').value=''; el('senha').value='';
+      openDashboard(user);
+    });
+
+    function openDashboard(user){
+      el('loginContainer').style.display='none';
+      el('dashboard').style.display='block';
+      el('userName').textContent = `Bem-vindo(a), ${user.name}`;
+      const table = el('userTable');
+      table.innerHTML = '';
+      if(DATA[user.name]){
+        const d = DATA[user.name];
+        table.innerHTML = `<tr><td>${user.name}</td><td>${d.meta}</td><td>${d.tempo}</td></tr>`;
+      } else {
+        table.innerHTML = `<tr><td colspan='3'>Sem dados disponíveis</td></tr>`;
+      }
+    }
+
+    function logout(){
+      el('loginContainer').style.display='block';
+      el('dashboard').style.display='none';
+    }
+  </script>
+</body>
+</html>
